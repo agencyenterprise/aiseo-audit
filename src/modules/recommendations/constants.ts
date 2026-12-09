@@ -16,7 +16,12 @@ import {
 } from "./examples.js";
 
 export type RecommendationDirectionType =
-  "simplify" | "deepen" | "shorten" | "expand" | "add" | "remove";
+  | "simplify"
+  | "deepen"
+  | "shorten"
+  | "expand"
+  | "add"
+  | "remove";
 
 interface RecommendationOutput {
   text: string;
