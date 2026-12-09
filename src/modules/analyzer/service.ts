@@ -1,5 +1,6 @@
 import { normalizeEvaluationDate } from "../../utils/date.js";
 import { httpGet, httpProbe, type HttpResponseType } from "../../utils/http.js";
+import { normalizePublicHttpUrl } from "../../utils/public-http.js";
 import { normalizeUrl, originOf } from "../../utils/url.js";
 import type { DomainSignalsType } from "../audits/schema.js";
 import { runAudits } from "../audits/service.js";
@@ -82,7 +83,9 @@ export async function captureUrl(
   inputConfig: AiseoConfigInputType = {},
 ): Promise<AuditSnapshotType> {
   const config = AiseoConfigSchema.parse(inputConfig);
-  const url = normalizeUrl(options.url);
+  const url = options.publicOnly
+    ? normalizePublicHttpUrl(options.url)
+    : normalizeUrl(options.url);
   const evaluationDate = normalizeEvaluationDate(options.evaluationDate);
   const timeout = options.timeout ?? config.timeout;
   const userAgent = options.userAgent ?? config.userAgent;
@@ -91,6 +94,7 @@ export async function captureUrl(
     timeout,
     userAgent,
     signal: options.signal,
+    publicOnly: options.publicOnly,
   });
   const signalsBase =
     options.signalsBase ?? originOf(fetchResult.finalUrl || url);
@@ -99,6 +103,7 @@ export async function captureUrl(
     timeout,
     userAgent,
     options.signal,
+    options.publicOnly,
   );
   return {
     snapshotVersion: 1,
@@ -150,29 +155,21 @@ export async function fetchDomainSignals(
   timeout: number,
   userAgent: string,
   signal?: AbortSignal,
+  publicOnly?: boolean,
 ): Promise<DomainSignalsType> {
   const cappedTimeout = Math.min(timeout, DOMAIN_SIGNAL_TIMEOUT_CAP);
   const signalFileUrl = (file: string) =>
     new URL(file, `${baseUrl.replace(/\/+$/, "")}/`).toString();
+  const requestOptions = {
+    timeout: cappedTimeout,
+    userAgent,
+    signal,
+    publicOnly,
+  };
   const [robotsRes, llmsRes, llmsFullRes] = await Promise.allSettled([
-    httpGet({
-      url: signalFileUrl("robots.txt"),
-      timeout: cappedTimeout,
-      userAgent,
-      signal,
-    }),
-    httpProbe({
-      url: signalFileUrl("llms.txt"),
-      timeout: cappedTimeout,
-      userAgent,
-      signal,
-    }),
-    httpProbe({
-      url: signalFileUrl("llms-full.txt"),
-      timeout: cappedTimeout,
-      userAgent,
-      signal,
-    }),
+    httpGet({ ...requestOptions, url: signalFileUrl("robots.txt") }),
+    httpProbe({ ...requestOptions, url: signalFileUrl("llms.txt") }),
+    httpProbe({ ...requestOptions, url: signalFileUrl("llms-full.txt") }),
   ]);
   signal?.throwIfAborted();
   return {

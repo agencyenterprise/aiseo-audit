@@ -4,7 +4,7 @@ export const auditUrlInputShape = {
   url: z
     .string()
     .describe(
-      "The URL to audit. A bare domain like example.com is accepted; https:// is assumed when the scheme is omitted.",
+      "The public HTTP or HTTPS URL to audit. A bare domain like example.com uses HTTPS.",
     ),
   timeout: z
     .number()

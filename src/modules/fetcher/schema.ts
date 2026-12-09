@@ -9,6 +9,7 @@ export const FetchOptionsSchema = z.object({
 
 export type FetchOptionsType = z.input<typeof FetchOptionsSchema> & {
   signal?: AbortSignal;
+  publicOnly?: boolean;
 };
 
 export type FetchResultType = {

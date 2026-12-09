@@ -54,7 +54,7 @@ describe("MCP server round-trip over InMemoryTransport", () => {
     });
 
     expect(analyzeUrl).toHaveBeenCalledWith(
-      expect.objectContaining({ url: "https://example.com" }),
+      expect.objectContaining({ url: "https://example.com", publicOnly: true }),
       expect.anything(),
     );
     const content = response.content as TextContentBlock[];
