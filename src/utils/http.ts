@@ -1,3 +1,9 @@
+import {
+  createPublicHttpDispatcher,
+  fetchPublicHttp,
+  PublicDestinationError,
+} from "./public-http.js";
+
 export const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
 
 const PROBE_MAX_BYTES = 512;
@@ -13,6 +19,7 @@ export type HttpRequestOptionsType = {
   timeout: number;
   userAgent: string;
   signal?: AbortSignal;
+  publicOnly?: boolean;
 };
 
 export type HttpResponseType = {
@@ -29,6 +36,7 @@ export type FetchErrorCode =
   | "CONNECTION_REFUSED"
   | "TLS_ERROR"
   | "TOO_LARGE"
+  | "BLOCKED_DESTINATION"
   | "NETWORK_ERROR";
 
 export class FetchError extends Error {
@@ -59,19 +67,25 @@ export async function httpProbe(
   );
 }
 
-type BodyReaderType = (response: Response, url: string) => Promise<string>;
+type ResponseBody = Pick<Response, "body" | "text"> & {
+  headers: { get(name: string): string | null };
+};
+
+type BodyReaderType = (response: ResponseBody, url: string) => Promise<string>;
 
 async function request(
   options: HttpRequestOptionsType,
   extraHeaders: Record<string, string>,
   readBody: BodyReaderType,
 ): Promise<HttpResponseType> {
+  const dispatcher = options.publicOnly
+    ? createPublicHttpDispatcher()
+    : undefined;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeout);
 
   try {
-    const response = await fetch(options.url, {
-      method: "GET",
+    const init = {
       headers: {
         "User-Agent": options.userAgent,
         ...DEFAULT_HEADERS,
@@ -80,13 +94,24 @@ async function request(
       signal: options.signal
         ? AbortSignal.any([controller.signal, options.signal])
         : controller.signal,
-      redirect: "follow",
+    };
+    const response = dispatcher
+      ? await fetchPublicHttp(options.url, init, dispatcher)
+      : await fetch(options.url, {
+          ...init,
+          method: "GET",
+          redirect: "follow",
+        });
+
+    const headers: Record<string, string> = {};
+    response.headers.forEach((value, key) => {
+      headers[key] = value;
     });
 
     return {
       status: response.status,
       data: await readBody(response, options.url),
-      headers: headersToRecord(response),
+      headers,
       finalUrl: response.url,
     };
   } catch (err) {
@@ -95,11 +120,12 @@ async function request(
     throw classifyFetchError(err, options.url);
   } finally {
     clearTimeout(timer);
+    await dispatcher?.destroy();
   }
 }
 
 async function rejectBodyOverCap(
-  response: Response,
+  response: ResponseBody,
   url: string,
 ): Promise<string> {
   if (declaredLengthExceeds(response, MAX_RESPONSE_BYTES)) {
@@ -110,18 +136,21 @@ async function rejectBodyOverCap(
   return body.text;
 }
 
-async function truncateBodyToProbeCap(response: Response): Promise<string> {
+async function truncateBodyToProbeCap(response: ResponseBody): Promise<string> {
   const body = await streamBodyUpTo(response, PROBE_MAX_BYTES);
   return body.text;
 }
 
-function declaredLengthExceeds(response: Response, maxBytes: number): boolean {
+function declaredLengthExceeds(
+  response: ResponseBody,
+  maxBytes: number,
+): boolean {
   const contentLength = response.headers.get("content-length");
   return contentLength !== null && parseInt(contentLength, 10) > maxBytes;
 }
 
 async function streamBodyUpTo(
-  response: Response,
+  response: ResponseBody,
   maxBytes: number,
 ): Promise<{ text: string; overflowed: boolean }> {
   if (!response.body) {
@@ -168,14 +197,6 @@ function decodeUpTo(chunks: Uint8Array[], byteCount: number): string {
   return new TextDecoder("utf-8", { fatal: false }).decode(combined);
 }
 
-function headersToRecord(response: Response): Record<string, string> {
-  const headers: Record<string, string> = {};
-  response.headers.forEach((value, key) => {
-    headers[key] = value;
-  });
-  return headers;
-}
-
 function tooLargeError(url: string): FetchError {
   const maxMegabytes = Math.round(MAX_RESPONSE_BYTES / 1024 / 1024);
   return new FetchError(
@@ -187,6 +208,15 @@ function tooLargeError(url: string): FetchError {
 
 function classifyFetchError(err: unknown, url: string): FetchError {
   if (err instanceof FetchError) return err;
+  const destinationError =
+    err instanceof PublicDestinationError
+      ? err
+      : err instanceof Error && err.cause instanceof PublicDestinationError
+        ? err.cause
+        : undefined;
+  if (destinationError) {
+    return new FetchError("BLOCKED_DESTINATION", url, destinationError.message);
+  }
 
   const msg = err instanceof Error ? err.message : String(err);
   const cause =

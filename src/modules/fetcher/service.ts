@@ -16,6 +16,7 @@ export async function fetchUrl(
     timeout: opts.timeout,
     userAgent: opts.userAgent,
     signal: options.signal,
+    publicOnly: options.publicOnly,
   });
 
   return {

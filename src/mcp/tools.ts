@@ -1,5 +1,8 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import type { AnalyzerResultType } from "../modules/analyzer/schema.js";
+import type {
+  AnalyzerOptionsType,
+  AnalyzerResultType,
+} from "../modules/analyzer/schema.js";
 import { analyzeUrl as defaultAnalyzeUrl } from "../modules/analyzer/service.js";
 import type { AiseoConfigType } from "../modules/config/schema.js";
 import { loadConfig as defaultLoadConfig } from "../modules/config/service.js";
@@ -7,7 +10,7 @@ import type { AuditUrlArgsType } from "./schema.js";
 
 export type AuditUrlDependencies = {
   analyzeUrl: (
-    options: { url: string; timeout?: number },
+    options: AnalyzerOptionsType,
     config: AiseoConfigType,
   ) => Promise<AnalyzerResultType>;
   loadConfig: () => Promise<AiseoConfigType>;
@@ -30,7 +33,7 @@ export async function handleAuditUrl(
       ...(args.domain && { domain: args.domain }),
     };
     const result = await deps.analyzeUrl(
-      { url: args.url, timeout: args.timeout },
+      { url: args.url, timeout: args.timeout, publicOnly: true },
       config,
     );
     return {

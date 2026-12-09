@@ -23,6 +23,7 @@ export type AnalyzerOptionsType = {
   userAgent?: string;
   evaluationDate?: string;
   signal?: AbortSignal;
+  publicOnly?: boolean;
 };
 
 export type HtmlAnalyzerOptionsType = {
