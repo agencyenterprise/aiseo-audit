@@ -28,6 +28,6 @@
     "ai-seo"
   ],
   "dependencies": {
-    "aiseo-audit": "^2.1.5"
+    "aiseo-audit": "^2.1.6"
   }
 }
