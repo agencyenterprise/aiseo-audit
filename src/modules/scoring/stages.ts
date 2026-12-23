@@ -34,7 +34,7 @@ export function computeStages(
   const rollup = rollupByStage(factors);
 
   const blockers = eligibilityBlockers(factors, rawData);
-  const eligibilityStatus = blockers.length > 0 ? "fail" : "pass";
+  const eligibilityStatus = blockers.length > 0 ? "blocked" : "readable";
 
   const gateContext: GateContextType = {
     rawData,
@@ -44,7 +44,7 @@ export function computeStages(
   const gates = evaluateGates(gateContext);
   const cap = lowestTrippedCap(gates);
 
-  const suppressDownstream = eligibilityStatus === "fail";
+  const suppressDownstream = eligibilityStatus === "blocked";
   const retrievalAlignment = finalizeStage(
     rollup.retrievalAlignment,
     suppressDownstream,

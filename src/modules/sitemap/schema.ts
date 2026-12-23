@@ -47,6 +47,12 @@ export const SitemapResultSchema = z.object({
   }),
 });
 
+export const SitemapUrlListSchema = z.object({
+  urls: z.array(z.string()),
+  warnings: z.array(z.string()),
+  failedSitemapCount: z.number(),
+});
+
 export type SitemapOptionsType = {
   sitemapUrl: string;
   signalsBase?: string;
@@ -67,6 +73,7 @@ export type SitemapUrlResultType = z.infer<typeof SitemapUrlResultSchema>;
 export type CategoryAverageType = z.infer<typeof CategoryAverageSchema>;
 export type HostProfileType = z.infer<typeof HostProfileSchema>;
 export type SitemapResultType = z.infer<typeof SitemapResultSchema>;
+export type SitemapUrlListType = z.infer<typeof SitemapUrlListSchema>;
 
 export type SitemapSuccessResultType = Extract<
   SitemapUrlResultType,

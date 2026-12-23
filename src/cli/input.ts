@@ -16,6 +16,7 @@ export type AuditInputOptionsType = {
   file?: string;
   stdin?: boolean;
   replay?: string;
+  query?: string[];
   snapshotOut?: string;
   evaluationDate?: string;
   signalsBase?: string;
@@ -34,7 +35,9 @@ export async function analyzeInput(
       createReadStream(options.replay),
       32 * 1024 * 1024,
     );
-    return analyzeSnapshot(JSON.parse(text) as AuditSnapshotType);
+    return analyzeSnapshot(JSON.parse(text) as AuditSnapshotType, {
+      queries: options.query?.length ? options.query : undefined,
+    });
   }
   if (options.file || options.stdin) {
     const html = await readInputText(

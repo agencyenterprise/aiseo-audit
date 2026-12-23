@@ -1,4 +1,5 @@
 import { httpGet } from "../../utils/http.js";
+import { refuseToScoreAPageTheSiteDidNotServe } from "./refusal.js";
 import {
   FetchOptionsSchema,
   type FetchOptionsType,
@@ -19,7 +20,7 @@ export async function fetchUrl(
     publicOnly: options.publicOnly,
   });
 
-  return {
+  const fetchResult: FetchResultType = {
     url: opts.url,
     finalUrl: response.finalUrl || opts.url,
     statusCode: response.status,
@@ -29,4 +30,6 @@ export async function fetchUrl(
     source: "network",
     headers: response.headers,
   };
+  refuseToScoreAPageTheSiteDidNotServe(fetchResult);
+  return fetchResult;
 }

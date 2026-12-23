@@ -69,7 +69,7 @@ describe("regression quality gates", () => {
     };
     const baseline = makeResult({ meta, stages: makeStages() });
     const stages = makeStages();
-    stages.technicalEligibility.status = "fail";
+    stages.technicalEligibility.status = "blocked";
     stages.technicalEligibility.blockers = ["AI Crawler Access"];
     const current = makeResult({ meta, stages });
     const diff = computeDiff(current, baseline);

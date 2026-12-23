@@ -79,7 +79,7 @@ export function makeStages(
       maxScore: 46,
       pct: 87,
       suppressed: false,
-      status: "pass",
+      status: "readable",
       blockers: [],
     },
     retrievalAlignment: { score: 60, maxScore: 80, pct: 75, suppressed: false },

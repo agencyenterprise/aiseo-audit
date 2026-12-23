@@ -1,13 +1,17 @@
 import { Command, CommanderError } from "commander";
 import { resolve } from "node:path";
 import { z } from "zod";
+import { addAskCommand } from "./command/ask.js";
+import { addCompareCommand } from "./command/compare.js";
 import { analyzeInput } from "./input.js";
+import { addQuestionsCommand } from "./command/questions.js";
+import { addRecordCommand } from "./command/record.js";
 import { checkRegressionGate, checkSitemapGate } from "./quality-gates.js";
+import { addSiteCommand } from "./command/site.js";
 import type { DiffResultType } from "../modules/diff/schema.js";
 import {
   DomainOptionSchema,
   EngineProfileSchema,
-  MAX_TARGET_QUERIES,
   type AiseoConfigType,
 } from "../modules/config/schema.js";
 import { loadConfigWithPath } from "../modules/config/service.js";
@@ -96,6 +100,7 @@ function buildProgram(
 
   program
     .name("aiseo-audit")
+    .enablePositionalOptions()
     .description("Audit web pages for AI search readiness")
     .version(VERSION)
     .argument("[url]", "URL to audit")
@@ -180,6 +185,11 @@ function buildProgram(
     });
 
   program.exitOverride();
+  addSiteCommand(program, onExit, signal);
+  addQuestionsCommand(program, onExit, signal);
+  addAskCommand(program, onExit, signal);
+  addRecordCommand(program, onExit);
+  addCompareCommand(program, onExit);
   return program;
 }
 
@@ -319,11 +329,6 @@ function applyAuditTargetOverrides(
   opts: CliOptionsType,
 ): AiseoConfigType {
   const queries = [...config.queries, ...(opts.query ?? [])];
-  if (queries.length > MAX_TARGET_QUERIES) {
-    fail(
-      `Too many target queries: ${queries.length} supplied between --query flags and config, maximum is ${MAX_TARGET_QUERIES}`,
-    );
-  }
   return {
     ...config,
     queries,
@@ -358,7 +363,6 @@ function assertFlagsAreCompatible(
     opts.replay &&
     (url ||
       opts.config ||
-      opts.query?.length ||
       opts.domain ||
       opts.engine ||
       opts.evaluationDate ||
@@ -366,7 +370,7 @@ function assertFlagsAreCompatible(
       opts.snapshotOut)
   )
     fail(
-      "--replay uses the URL, configuration, signals, and date stored in the snapshot",
+      "--replay uses the URL, configuration, signals, and date stored in the snapshot; only --query can be changed",
     );
   if ((opts.file || opts.stdin) && (opts.signalsBase || opts.snapshotOut))
     fail("--signals-base and --snapshot-out require a fetched URL");

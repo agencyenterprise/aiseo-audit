@@ -96,14 +96,11 @@ describe("auditUrlConfig description contract", () => {
     expect(auditUrlConfig.inputSchema.domain.isOptional()).toBe(true);
   });
 
-  it("caps queries at 10", () => {
-    const eleven = Array.from({ length: 11 }, (_, i) => `query ${i}`);
-    expect(auditUrlConfig.inputSchema.queries.safeParse(eleven).success).toBe(
-      false,
+  it("accepts any number of queries", () => {
+    const hundreds = Array.from({ length: 500 }, (_, i) => `query ${i}`);
+    expect(auditUrlConfig.inputSchema.queries.safeParse(hundreds).success).toBe(
+      true,
     );
-    expect(
-      auditUrlConfig.inputSchema.queries.safeParse(eleven.slice(0, 10)).success,
-    ).toBe(true);
   });
 });
 

@@ -32,6 +32,7 @@ export const RULE_IDS = {
     "query-alignment.query-term-coverage-structural",
   "Query Term Coverage (Body)": "query-alignment.query-term-coverage-body",
   "Query Aspect Coverage": "query-alignment.query-aspect-coverage",
+  "Terms Missing Most Often": "query-alignment.terms-missing-most-often",
   "Entity Richness": "entity-clarity.entity-richness",
   "Topic Consistency": "entity-clarity.topic-consistency",
   "Term Repetition Balance": "entity-clarity.term-repetition-balance",

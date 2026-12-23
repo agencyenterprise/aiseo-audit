@@ -75,7 +75,7 @@ describe("single result JSON contract", () => {
   });
 
   it("summarizes stages inside the tldr when the result carries stages", () => {
-    expect(parsed.tldr.stages.technicalEligibility.status).toBe("pass");
+    expect(parsed.tldr.stages.technicalEligibility.status).toBe("readable");
     expect(typeof parsed.tldr.stages.retrievalAlignment.pct).toBe("number");
     expect(Array.isArray(parsed.tldr.stages.citationFitness.trippedGates)).toBe(
       true,

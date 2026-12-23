@@ -928,6 +928,11 @@ ${faqEntries}
     "deepen",
   ),
 
+  "Terms Missing Most Often": constantRecommendation(
+    "Add the terms your target queries share and the page lacks, wherever they are true of the page. Start with the terms the most queries use.",
+    "add",
+  ),
+
   "Hedged Language": constantRecommendation(
     "Replace uncertainty qualifiers (might, possibly, could, perhaps) with confident, evidence-backed statements. Engines penalize hedging far more reliably than promotional tone. Only state confidently what your evidence actually supports.",
   ),

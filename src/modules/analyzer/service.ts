@@ -12,6 +12,7 @@ import {
 import { applyEnginePreset } from "../config/engine-presets.js";
 import { extractPage } from "../extractor/service.js";
 import type { FetchResultType } from "../fetcher/schema.js";
+import { refuseToScoreAPageTheSiteDidNotServe } from "../fetcher/refusal.js";
 import { fetchUrl } from "../fetcher/service.js";
 import { generateRecommendations } from "../recommendations/service.js";
 import { computeScore } from "../scoring/service.js";
@@ -34,6 +35,7 @@ import {
   type AnalyzerResultType,
   type HtmlAnalyzerOptionsType,
   type AuditSnapshotType,
+  type SnapshotReplayOptionsType,
 } from "./schema.js";
 
 export async function analyzeUrl(
@@ -98,13 +100,16 @@ export async function captureUrl(
   });
   const signalsBase =
     options.signalsBase ?? originOf(fetchResult.finalUrl || url);
-  const domainSignals = await fetchDomainSignals(
-    signalsBase,
-    timeout,
-    userAgent,
-    options.signal,
-    options.publicOnly,
-  );
+  const domainSignals =
+    options.domainSignals?.signalsBase === signalsBase
+      ? options.domainSignals
+      : await fetchDomainSignals(
+          signalsBase,
+          timeout,
+          userAgent,
+          options.signal,
+          options.publicOnly,
+        );
   return {
     snapshotVersion: 1,
     scoringVersion: SCORING_VERSION,
@@ -113,13 +118,17 @@ export async function captureUrl(
     fetchResult,
     domainSignals,
     config,
+    readableText: extractPage(fetchResult.html, fetchResult.finalUrl || url)
+      .cleanText,
   };
 }
 
 export function analyzeSnapshot(
   snapshot: AuditSnapshotType,
+  replayOptions: SnapshotReplayOptionsType = {},
 ): AnalyzerResultType {
   const parsed = AuditSnapshotSchema.parse(snapshot);
+  if (replayOptions.queries) parsed.config.queries = replayOptions.queries;
   if (parsed.scoringVersion !== SCORING_VERSION) {
     throw new Error(
       `Snapshot uses scoring version ${parsed.scoringVersion}; replay requires ${SCORING_VERSION}.`,
@@ -186,6 +195,7 @@ function buildResult(
   startTime: number,
 ): AnalyzerResultType {
   const { url, fetchResult, domainSignals, config, evaluationDate } = snapshot;
+  refuseToScoreAPageTheSiteDidNotServe(fetchResult);
   const page = extractPage(fetchResult.html, fetchResult.finalUrl || url);
   const language = detectPageLanguage(page, fetchResult.headers);
   const auditResult = applyLanguageSupport(

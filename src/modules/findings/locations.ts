@@ -9,6 +9,7 @@ import {
 } from "../authority-context/selectors.js";
 
 type PageNode = ReturnType<typeof matchingElements>[number];
+type PageSelection = ReturnType<ExtractedPageType["$"]>;
 
 const FACTOR_SELECTORS: Partial<Record<FactorNameType, string>> = {
   "Title Entity Alignment": "title",
@@ -73,17 +74,33 @@ function contentParagraphs(page: ExtractedPageType): PageNode[] {
 }
 
 function selectorFor(page: ExtractedPageType, element: PageNode): string {
-  const parts: string[] = [];
+  const steps: string[] = [];
   let current = page.$(element);
   while (current.length && current.get(0)?.type !== "root") {
     const node = current.get(0);
     if (!node || !("tagName" in node)) break;
-    const tag = node.tagName;
-    const position = current.prevAll(tag).length + 1;
-    parts.unshift(`${tag}:nth-of-type(${position})`);
+    const position = positionAmongSiblingsWithTheSameTag(current, node.tagName);
+    steps.unshift(
+      `${escapedForSelector(node.tagName)}:nth-of-type(${position})`,
+    );
     current = current.parent();
   }
-  return parts.join(" > ");
+  return steps.join(" > ");
+}
+
+function positionAmongSiblingsWithTheSameTag(
+  selection: PageSelection,
+  tagName: string,
+): number {
+  const earlierSiblingsWithTheSameTag = selection
+    .prevAll()
+    .toArray()
+    .filter((sibling) => "tagName" in sibling && sibling.tagName === tagName);
+  return earlierSiblingsWithTheSameTag.length + 1;
+}
+
+function escapedForSelector(tagName: string): string {
+  return tagName.replace(/[^a-zA-Z0-9_-]/g, (character) => `\\${character}`);
 }
 
 function matchingElements(page: ExtractedPageType, selector: string) {
