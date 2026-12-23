@@ -1,8 +1,10 @@
-# Future Phases: the 2.1+ Roadmap
+# Future Phases: the 3.1+ Roadmap
 
-Last updated: 2026-08-28
+Last updated: 2026-12-21
 
-This document records what the peer-reviewed evidence justifies building next, and why none of it belongs in 2.0. The 2.0 release is a deterministic, static audit: it measures page properties, never engine outcomes. Everything below either calls engines, requires repeated measurement, or requires infrastructure the core package deliberately excludes. Evidence citations refer to the reviews in [paper-reviews/](paper-reviews/README.md).
+This document records what the peer-reviewed evidence justifies building next. It was first written for 2.0, when none of it had been built, and it was revised for 3.0, which builds part of phases (a) and (b). Each phase therefore closes with two notes. The first is the original reason the phase was left out of 2.0, kept as the record of that decision. The second is its status in 3.0, which says what is built and what remains.
+
+The page audit is still a deterministic, static audit: it measures page properties, never engine outcomes. What 3.0 adds is a separate module inside the same package that asks AI assistants and records what they answer. The page audit never imports that module, so everything in 3.0 that calls an engine runs only when the user asks for it. Evidence citations refer to the reviews in [paper-reviews/](paper-reviews/README.md).
 
 ## (a) Probe layer: measuring actual engine outcomes
 
@@ -26,6 +28,8 @@ The static audit cannot answer "was this page cited," and the literature says si
 
 **Not in 2.0 because:** it requires live engine access, per-run cost, and nondeterministic outputs; the 2.0 contract is a deterministic audit with no network calls beyond fetching the page itself.
 
+**Status in 3.0:** built in part, as the answer collection module and the `ask` command. Live asking sends each question as a buyer would, with web search on. Controlled asking is the Twin-Branch design: the assistant answers from a fixed set of saved pages, once with the target page and once without it, or once with the saved page and once with an edited one. Every answer is saved with its searches, sources and cited links. 3.0 departs from the design sketch in two ways. First, the probe is a module inside the main package and not a separate package, and the page audit never imports it. Second, the package ships connections for the OpenAI and Anthropic APIs and for any endpoint that speaks the chat completions format, where the sketch left every adapter to the user. The `EngineProbe` interface exists as `AssistantConnectionType` and `addConnection` registers any other engine, the user names every provider and model, there is no default model, and keys are read only from the user's environment. The DSV-CF outcome remains open: 3.0 counts whether the brand was named and whether its site was cited, and it does not measure prominence, share of answer, attribution fidelity or miscitation.
+
 ## (b) Repeated-measurement confidence reporting
 
 ### Motivation
@@ -45,6 +49,8 @@ The static audit cannot answer "was this page cited," and the literature says si
 - Storage for run history (the existing `--diff` history machinery is the natural substrate).
 
 **Not in 2.0 because:** there are no engine outcomes to repeat in a static audit; 2.0's measurements are deterministic and reproducible by construction, so confidence intervals over runs would be theater.
+
+**Status in 3.0:** built in part. Every question is repeated, rates are computed over the answered runs, and a single run is shown as a count and never as a rate. The `--settle` step asks one question 100 times and shows the rate as runs were added, so the repeat count rests on a measurement. Collections are saved as dated waves, and `compare` sets two waves side by side and warns when different models answered them. Three items remain open: the minimum repeat intervals of five minutes and 24 hours, the flip rate per query, and an interval around each rate.
 
 ## (c) Calibration study: fitted weights instead of expert-set ones
 
@@ -66,6 +72,8 @@ Every weight and threshold in 2.0 is an expert-set heuristic. [EMERGING_RESEARCH
 
 **Not in 2.0 because:** the outcome data does not exist yet; shipping "calibrated" weights without the study would be exactly the over-claiming 2.0 removes.
 
+**Status in 3.0:** not built. 3.0 records whether a brand was named and cited, which is the first outcome data this study needs, and no weight or threshold has changed.
+
 ## (d) Headless-render layout and authority checks
 
 ### Motivation
@@ -84,6 +92,8 @@ Every weight and threshold in 2.0 is an expert-set heuristic. [EMERGING_RESEARCH
 - Agreement on which rendered-layout measurements are stable enough to diff over time.
 
 **Not in 2.0 because:** it adds a browser dependency and nondeterminism (rendered layout varies by viewport, timing, and ad fill) to a package whose core promise is a fast, deterministic static audit.
+
+**Status in 3.0:** not built.
 
 ## (e) LLM-assisted reverse query mining
 
@@ -104,6 +114,8 @@ Query alignment is the best-supported new capability in 2.0, but it requires the
 
 **Not in 2.0 because:** it requires an LLM call inside the audit path; 2.0 keeps the core LLM-free and ships the deterministic heading-derived fallback instead.
 
+**Status in 3.0:** not built. 3.0 adds a related path that needs no LLM call in the audit: the searches the assistants ran while answering are saved as a question file, and the `questions` command tests them against saved pages.
+
 ## Sequencing note
 
-(a) and (b) ship together (a probe without repetition discipline is worse than no probe). (e) can ship independently as soon as an LLM boundary exists. (d) is independent but low priority. (c) depends on everything above and is the long pole; until it lands, all scores remain labeled as expert-set heuristics per [EVIDENCE.md](EVIDENCE.md).
+(a) and (b) ship together (a probe without repetition discipline is worse than no probe). (e) can ship independently as soon as an LLM boundary exists. (d) is independent but low priority. (c) depends on everything above and is the long pole; until it lands, all scores remain labeled as expert-set heuristics per [EVIDENCE.md](EVIDENCE.md). 3.0 follows this order: it ships the first part of (a) together with the repetition rules of (b), and it leaves (c), (d) and (e) for later versions.

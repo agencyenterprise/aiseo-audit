@@ -26,6 +26,9 @@ npm install
 src/
 ├── cli.ts                  # CLI entry shim (aiseo-audit bin)
 ├── cli/program.ts          # CLI logic: flags, validation, exit codes (testable)
+├── cli/command/            # One file per subcommand (its flags, one call to its module, printing) and schema.ts for flags they share
+├── cli/input.ts            # Reads what is audited: a URL, a file, standard input or a saved snapshot
+├── cli/quality-gates.ts    # Regression and sitemap gates that set the exit code
 ├── index.ts                # Library entry point
 ├── mcp.ts                  # MCP server bootstrap (aiseo-audit-mcp bin)
 ├── mcp/                    # MCP tool definitions and handlers
@@ -45,15 +48,21 @@ src/
 │   ├── readability/        # Category audit: floor-based sentence length, Flesch, jargon density
 │   ├── structural-alignment/  # Category audit: salient terms in title, meta, headings, JSON-LD
 │   ├── config/             # Config loading, schema, engine presets
+│   ├── answer-collection/  # Asks AI assistants and records answers; the only module that reads API keys
+│   ├── answer-reports/     # Reports on saved answers: rates, names, cited sites, page coverage beside answers
 │   ├── diff/               # Score diffing, audit history, and --diff orchestration
 │   ├── extractor/          # HTML parsing and content extraction
-│   ├── fetcher/            # HTTP fetching
+│   ├── fetcher/            # HTTP fetching; reports a page the site refuses as unread
+│   ├── findings/           # Stable findings: rule IDs, locations, and excerpts
 │   ├── nlp/                # NLP utilities (entity extraction, salience, readability, topics)
+│   ├── question-bank/      # Tests a file of questions against saved or live pages
 │   ├── recommendations/    # Recommendation generation
 │   ├── report/             # Report rendering (pretty, json, md, html) + shared view-model
 │   ├── scoring/            # All scoring logic (thresholds, factors, grades, stage rollups, gates)
-│   └── sitemap/            # Sitemap fetching, parsing, host profile, and batch auditing
-└── utils/                  # Shared utilities (fs, http, strings, url)
+│   ├── site-capture/       # Saves a site's pages with their audits; pacing, stopping, resuming
+│   ├── sitemap/            # Sitemap fetching, parsing, host profile, and batch auditing
+│   └── waves/              # A dated collection of answers: collect it, record into it, report on it, compare two
+└── utils/                  # Shared utilities (date, fs, http, public-http, strings, url, validation)
 ```
 
 Each module follows a consistent pattern:
@@ -75,6 +84,8 @@ Adding a factor touches five places, and the compiler walks you through the code
 Two rules are non-negotiable. Any threshold or weight that no paper validates must carry the `heuristic` tier (or `diagnostic`/`experimental` when it should not be scored at all); nothing ships labeled better than its evidence. And every new factor needs a citation to a review under `docs/paper-reviews/`; if the supporting paper is not reviewed yet, add the review first, following the Research Maintenance Policy in [docs/EMERGING_RESEARCH.md](docs/EMERGING_RESEARCH.md#research-maintenance-policy).
 
 Adding a category is: create the module, add its key to `CategoryNameSchema`, and wire it in `audits/service.ts`; weights derive from the schema automatically.
+
+One rule keeps the page audit deterministic: no page-audit module imports `answer-collection`, `answer-reports` or `waves`. Imports run one way only. `answer-reports` and `waves` read saved pages and question coverage from the page-audit side, and `answer-collection` imports nothing but `utils`.
 
 ## How to Contribute
 

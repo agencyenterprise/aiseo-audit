@@ -4,7 +4,45 @@ All notable changes to this project are documented in this file, following
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases before 2.0.0
 are documented on [GitHub Releases](https://github.com/agencyenterprise/aiseo-audit/releases).
 
-## [Unreleased]
+## [3.0.0] - Unreleased
+
+3.0 adds whole-site capture, question banks, and a separate module that asks AI assistants and
+records what they answer. The page audit stays deterministic and never calls an assistant.
+Three changes affect existing 2.x results and scripts:
+see [docs/MIGRATION-3.0.md](docs/MIGRATION-3.0.md).
+
+### Added
+
+- A `site` command saves every page of a sitemap or a list of pages with its audit and the time it was read. It waits 5 seconds between two pages of the same site unless `--pause` says otherwise, and the next run continues from the last saved page. A sitemap run stops at the first page the site refuses, and a run over a list skips that page and goes on.
+- A `questions` command tests a file of questions against saved or live pages and reports the questions each page fully covers, the terms it is missing most often, and the questions it covers best and worst. Questions can hold placeholders filled from a values file.
+- An `ask` command sends a file of questions to the assistants the user names, repeats each question, and saves every answer with its searches, sources, cited links, exact model and how it was collected, as a dated wave. Connections for OpenAI, Anthropic and any endpoint that speaks the chat completions format ship with the tool, and `addConnection` registers others. Each assistant can set its own API address and key name, an assistant that searches can set its web search tool version, and an Anthropic assistant can set its API version and answer limit. There is no default model.
+- The `ask` summary reports the share of runs that named and cited the brand, and never shows a single run as a rate.
+- `ask --way controlled` hands the assistant a fixed set of saved pages with web search off, and asks each question with and without the page under test, or with the saved page and an edited one.
+- `ask --settle` asks the first question 100 times, or `--repeat` times, and shows the rate as runs were added, so the number of repeats rests on a measurement.
+- Each wave records how it was collected in `wave.json`, and saves the searches the assistants ran as a question file for the `questions` command.
+- A `record` command stores an answer copied from an assistant's app beside the API answers, labeled as collected through the app.
+- A `compare` command reports on saved answers without a new call: the brand beside other names, cited sites by type, the words assistants added to their searches, page coverage beside answer rates, cited pages checked for the brand, and the changes since the earlier wave with a warning when the models differ.
+- `site --cited-in` saves and audits every page the answers cited.
+- Replay accepts new target queries through `--replay` with `--query`, and through `analyzeSnapshot(snapshot, { queries })`.
+- Snapshots save the readable text the audit scored.
+- `captureUrl` accepts previously fetched domain signals and reuses them when the site matches.
+- A "Terms Missing Most Often" diagnostic lists the terms a page lacks across all target queries.
+- Reports show the title and word count of the page that was read.
+- The new modules are exported for use in code: site capture, question banks, answer collection, waves and answer reports. `AnswerSchema`, `AssistantSchema` and `ReportListsSchema` are exported with them, and the [API guide](docs/API.md) lists every export.
+
+### Changed
+
+- A page the site refuses to serve (HTTP 403 or 429, or a bot challenge) is reported as unread, with no score. In 2.x such a page received a score.
+- The JSON field `stages.technicalEligibility.status` is now `readable` or `blocked`. Results saved with `pass` or `fail` still load.
+- Technical Eligibility is labeled READABLE or BLOCKED instead of PASS or FAIL, and every grade below the A range names the gaps that work against being cited.
+- Query terms match their singular, plural and how-often forms, and words the page writes as one word or as two. Query Alignment scores can rise for the same page.
+- Target queries are no longer limited to ten per page.
+
+### Fixed
+
+- A tag name that is not a valid CSS selector, such as `<o:p>` pasted from Word, no longer crashes the audit.
+
+## [2.1.0] - 2026-10-12
 
 ### Added
 
@@ -28,7 +66,7 @@ are documented on [GitHub Releases](https://github.com/agencyenterprise/aiseo-au
 - Recommendations prioritize blockers, evidence strength, and configured weights.
 - Scoring model `2.1` requires new baselines. Old report schemas remain readable.
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-08-28
 
 A research-driven rescoring. Ten peer-reviewed papers (2025-2026) were reviewed from primary
 sources ([docs/paper-reviews/](docs/paper-reviews/)); 2.0 aligns the tool's measurements,
