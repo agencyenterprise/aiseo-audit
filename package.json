@@ -90,26 +90,26 @@
     "answer-engine-optimization"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "chalk": "^5.6.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "chalk": "^6.0.1",
     "cheerio": "^1.2.0",
-    "commander": "^14.0.3",
-    "compromise": "^14.14.5",
+    "commander": "^15.1.0",
+    "compromise": "^14.22.0",
     "dice-coefficient": "^2.1.1",
     "hedges": "^2.0.1",
-    "okapibm25": "^1.4.1",
+    "okapibm25": "^2.2.0",
     "syllable": "^5.0.1",
-    "undici": "^7.30.2",
-    "xml-to-html-converter": "^0.3.0",
-    "zod": "^4.6.6"
+    "undici": "^8.14.1",
+    "xml-to-html-converter": "^0.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^25.2.3",
-    "@vitest/coverage-v8": "^4.1.12",
-    "prettier": "^3.8.1",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "prettier": "^3.10.3",
+    "tsup": "^9.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "esbuild": "^0.28.1"
