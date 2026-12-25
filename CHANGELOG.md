@@ -37,6 +37,7 @@ see [docs/MIGRATION-3.0.md](docs/MIGRATION-3.0.md).
 - Technical Eligibility is labeled READABLE or BLOCKED instead of PASS or FAIL, and every grade below the A range names the gaps that work against being cited.
 - Query terms match their singular, plural and how-often forms, and words the page writes as one word or as two. Query Alignment scores can rise for the same page.
 - Target queries are no longer limited to ten per page.
+- The type files are written by TypeScript itself, one `.d.ts` file per source file. `dist/index.d.ts` and `dist/mcp.d.ts` stay where they were, and the `.d.mts` copies are no longer shipped.
 
 ### Fixed
 

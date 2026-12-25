@@ -12,13 +12,13 @@ npm install
 
 ## Scripts
 
-| Command                 | Description                    |
-| ----------------------- | ------------------------------ |
-| `npm run build`         | Build with tsup (CJS + ESM)    |
-| `npm test`              | Run tests once                 |
-| `npm run test:watch`    | Run tests in watch mode        |
-| `npm run test:coverage` | Run tests with coverage report |
-| `npm run lint`          | Type-check with `tsc --noEmit` |
+| Command                 | Description                                                            |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `npm run build`         | Build the code with tsup (CJS + ESM) and write the type files with tsc |
+| `npm test`              | Run tests once                                                         |
+| `npm run test:watch`    | Run tests in watch mode                                                |
+| `npm run test:coverage` | Run tests with coverage report                                         |
+| `npm run lint`          | Type-check with `tsc --noEmit`                                         |
 
 ## Project Structure
 
