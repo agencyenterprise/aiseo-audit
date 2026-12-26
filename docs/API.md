@@ -1,6 +1,6 @@
 # Programmatic API
 
-`aiseo-audit` provides a typed Node.js API for page and sitemap analysis, report rendering, configuration, and result comparison, and for the 3.0 workflows: saving a site, testing a question bank, and asking AI assistants and reporting on their answers. It supports ESM and CommonJS and requires Node.js 20.19 or later.
+`aiseo-audit` provides a typed Node.js API for page and sitemap analysis, report rendering, configuration, and result comparison, and for the 3.0 workflows: saving a site, testing a question bank, and asking AI assistants and reporting on their answers. It supports ESM and CommonJS and requires Node.js 22.23.4 or later.
 
 ## Install
 

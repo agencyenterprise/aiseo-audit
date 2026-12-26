@@ -4,7 +4,7 @@ This guide covers every `aiseo-audit` command-line option, output mode, and conf
 
 ## Installation
 
-Requires Node.js 20.19 or later and npm 10 or later.
+Requires Node.js 22.23.4 or later and npm 10 or later.
 
 ```bash
 # Run without installing.
@@ -553,7 +553,7 @@ The `site` command exits with 1 while pages are left to save, and the `ask` comm
 
 ## Compatibility Notes
 
-- Node.js 20.19 or later is required because the CommonJS launchers load ESM-only dependencies through `require(esm)` support.
+- Node.js 22.23.4 or later is required. The CommonJS launchers load ESM-only dependencies through `require(esm)` support, and Node.js 20 is end-of-life and did not receive the October 2026 security fixes.
 - The library exports support both ESM and CommonJS.
 - Programmatic consumers that also use Zod should use Zod 4 or later to avoid type incompatibilities.
 - See [MIGRATION-2.0.md](MIGRATION-2.0.md) when upgrading results, config, CI thresholds, or the GitHub Action from 1.x.

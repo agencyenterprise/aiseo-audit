@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/aiseo-audit.svg?color=F5B0A4)](https://www.npmjs.com/package/aiseo-audit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7EB6D7.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20.19-7EB6D7.svg)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.23.4-7EB6D7.svg)](https://nodejs.org)
 [![CI](https://github.com/agencyenterprise/aiseo-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/agencyenterprise/aiseo-audit/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/agencyenterprise/aiseo-audit?color=8FBC8F&label=coverage)](https://codecov.io/gh/agencyenterprise/aiseo-audit)
 
@@ -14,7 +14,7 @@ AI SEO measures content readiness, not traditional search rank. The score is a r
 
 ## Quick Start
 
-Requires Node.js 20.19 or later.
+Requires Node.js 22.23.4 or later.
 
 ```bash
 npx aiseo-audit https://yoursite.com
