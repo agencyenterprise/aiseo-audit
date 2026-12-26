@@ -29,7 +29,7 @@ describe("audit reliability regressions", () => {
       { url: "https://example.com/private/guide" },
       makeConfig(),
     );
-    expect(result.stages?.technicalEligibility.status).toBe("fail");
+    expect(result.stages?.technicalEligibility.status).toBe("blocked");
     expect(result.overallScore).toBeLessThanOrEqual(25);
   });
 

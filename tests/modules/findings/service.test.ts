@@ -10,7 +10,27 @@ import { computeDiff } from "../../../src/modules/diff/service.js";
 const hedged =
   '<html lang="en"><head><title>Backup retention</title></head><body><main><h1>Backup retention</h1><p>This might possibly protect the files. It may perhaps save the records. The system could probably recover the data.</p></main></body></html>';
 
+const hedgedInsideATagPastedFromWord = hedged
+  .replace("<p>", "<o:p><p>")
+  .replace("</p>", "</p></o:p>");
+
 describe("actionable findings", () => {
+  it("locates a passage inside a tag pasted from Word", () => {
+    const result = analyzeHtml({
+      html: hedgedInsideATagPastedFromWord,
+      url: "https://example.com/guide",
+    });
+    const finding = result.findings!.find(
+      (entry) => entry.ruleId === "grounding-signals.hedged-language",
+    )!;
+    expect(finding.location.selector).toContain("o\\:p:nth-of-type(1)");
+    expect(
+      cheerio
+        .load(hedgedInsideATagPastedFromWord)(finding.location.selector!)
+        .text(),
+    ).toBe(finding.location.excerpt);
+  });
+
   it("locates an actual passage and publishes a stable rule identifier", () => {
     const result = analyzeHtml({
       html: hedged,

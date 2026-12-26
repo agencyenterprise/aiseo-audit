@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/aiseo-audit.svg?color=F5B0A4)](https://www.npmjs.com/package/aiseo-audit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7EB6D7.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D20.19-7EB6D7.svg)](https://nodejs.org)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.23.4-7EB6D7.svg)](https://nodejs.org)
 [![CI](https://github.com/agencyenterprise/aiseo-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/agencyenterprise/aiseo-audit/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/codecov/c/github/agencyenterprise/aiseo-audit?color=8FBC8F&label=coverage)](https://codecov.io/gh/agencyenterprise/aiseo-audit)
 
@@ -14,21 +14,23 @@ AI SEO measures content readiness, not traditional search rank. The score is a r
 
 ## Quick Start
 
-Requires Node.js 20.19 or later.
+Requires Node.js 22.23.4 or later.
 
 ```bash
 npx aiseo-audit https://yoursite.com
 ```
 
-No install or API key is required. Analysis runs locally with no AI API calls or telemetry. Network access is limited to the page, the sitemap, and domain-signal files such as `robots.txt` and `llms.txt`.
+No install or API key is required. The audit runs locally with no AI API calls or telemetry, and its network access is limited to the page, the sitemap, and domain-signal files such as `robots.txt` and `llms.txt`. Only the separate [`ask` command](#ask-the-assistants) calls an AI assistant, and it uses your own keys.
 
-Typical output begins with the overall score, pipeline stages, and highest-impact fixes:
+Typical output begins with the overall score, the page that was read, pipeline stages, and highest-impact fixes:
 
 ```text
 Overall Score: 68/100  Grade: D+
+This page has gaps that work against being cited: Topic Consistency, Citation Patterns, Lead Summary.
+Page read: "How to Set Up SSO", 1,240 words
 
 Pipeline Stages:
-  Technical Eligibility    PASS 96%
+  Technical Eligibility    READABLE 96%
   Retrieval Alignment           58%
   Citation Fitness              63%
   Provenance                    42%
@@ -63,7 +65,7 @@ Install it as a regular dependency when using the [programmatic API](docs/API.md
 
 ### Audit against target queries
 
-Query-aware audits measure three things: query terms in structural fields such as the title and headings, query terms in the body text, and a section of the page addressing each aspect of the query. Supply about five queries for a stable measurement; the maximum is ten.
+Query-aware audits measure three things: query terms in structural fields such as the title and headings, query terms in the body text, and a section of the page addressing each aspect of the query. Supply about five queries for a stable measurement; there is no maximum.
 
 ```bash
 npx aiseo-audit https://example.com/guide \
@@ -109,6 +111,49 @@ npx aiseo-audit --sitemap https://example.com/sitemap.xml --out site-report.html
 
 The report includes the average score, site-wide category averages, a host-level provenance profile, and per-URL results. Sitemap indexes are supported. URLs run sequentially by default; use `--max-urls` and `--concurrency` to bound work.
 
+### Save a whole site
+
+```bash
+npx aiseo-audit site --sitemap https://example.com/sitemap.xml --into ./site
+```
+
+Every page is saved with its audit and the time it was read, and `./site/saved-pages.csv` lists them all. The run waits 5 seconds between two pages of the same site by default. `--pause <ms>` sets a different wait, and `--pause 0` turns it off. With `--sitemap`, the run stops at the first page the site refuses with HTTP 403 or 429 or a bot challenge. Run the same command again and it continues from the last saved page.
+
+### Test a question bank
+
+```bash
+npx aiseo-audit questions questions.txt --against ./site
+npx aiseo-audit questions questions.txt --url https://example.com/pricing
+```
+
+The questions file holds one question per line. Each page is tested against every question with no new fetch when the pages are saved, and the report shows how many questions the page fully covers, the words it is missing most often, and the questions it covers best and worst.
+
+### Ask the assistants
+
+```bash
+npx aiseo-audit ask questions.txt --assistant openai:<model> --assistant anthropic:<model> \
+  --repeat 20 --brand "Example" --site example.com --into ./study --env-file .env
+```
+
+Every question is sent to every assistant you name, `--repeat` times each, and each answer is saved with the searches the assistant ran, the sources it read and the links it cited. There is no default model, so every assistant is named as `provider:model`. Four defaults apply unless you change them: the question is asked live (`--way controlled` or `--way both` changes that), web search is on (`--no-web-search` turns it off), three calls are made at once (`--concurrency <count>`), and the collection is saved under today's date (`--wave <name>`). The summary gives the share of runs that named and cited the brand, and a call that failed is asked again when you run the same command again. An answer copied from an assistant's app is stored beside them with the `record` command. This command calls the assistants with your own keys, so it costs money to run, and the page audit never uses it.
+
+### Compare the answers
+
+```bash
+npx aiseo-audit compare ./study --pages ./site
+```
+
+The report reads the saved answers and makes no new call. By default it reports the latest collection and takes the brand from that collection's record, and `--wave <name>`, `--brand <name>` and `--site <domain>` choose others. It shows how often the brand was named and cited, the sites the answers cited, the searches the assistants ran, and, with `--pages <folder>`, each question's page coverage beside its answer rate. The other names to set beside the brand come from a file passed with `--lists <path>`. When the folder holds an earlier collection, the report also shows what changed since then, and `--with-wave <name>` picks which one.
+
+### Test a page before you publish an edit
+
+```bash
+npx aiseo-audit ask questions.txt --assistant openai:<model> --repeat 20 --brand "Example" --into ./study \
+  --way controlled --pages ./site --page https://example.com/dallas --edited-page ./dallas-edited.html
+```
+
+Controlled asking hands the assistant a fixed set of saved pages and turns web search off. Every page in the `--pages` folder is sent with every question, so that folder should hold only the pages you want the assistant to choose between. With `--edited-page`, each question is asked once with the page as saved and once with the edited page in its place. Without it, each question is asked once with the page and once without it. The page is the only thing that differs between the two, and the repeats still matter because the same question can return a different answer on the next run.
+
 More recipes and every flag are documented in the [CLI guide](docs/CLI.md). For tutorials and practical implementation guidance, visit [aiseo-audit.com](https://aiseo-audit.com/).
 
 ## What the Audit Reports
@@ -132,7 +177,7 @@ Unscored diagnostics never affect the score. They keep observations visible when
 
 Letter grades use familiar academic score bands. They are not population percentiles, calibrated estimates of citation likelihood, or evidence that one site is “above average.” Use the score to compare the same page or page set under a stable tool version and configuration, then prioritize the highest-weight findings and re-measure.
 
-If you use `--fail-under`, establish the threshold from your own v2 baselines rather than treating any universal score as a guaranteed passing grade.
+If you use `--fail-under`, establish the threshold from your own baselines, taken with the version you run, rather than treating any universal score as a guaranteed passing grade.
 
 ## CI/CD
 
@@ -200,9 +245,9 @@ Missing weight keys default to `1`; set a category to `0` to exclude it. See [CL
 
 ## Offline audits, replay, and regression gates
 
-The next release after 2.0.2 adds supplied HTML, reproducible snapshots, stable findings,
-page-specific crawler checks, and explicit CI failure policies. See the
-[reliability and integration guide](docs/RELIABILITY.md) for migration details.
+Version 2.1 added supplied HTML, reproducible snapshots, stable findings, page-specific crawler
+checks, and explicit CI failure policies, and 3.0 lets a replay take new target queries with
+`--query`. See the [reliability and integration guide](docs/RELIABILITY.md) for details.
 
 ```bash
 npx aiseo-audit --file ./dist/index.html --url https://example.com --out report.html
@@ -223,13 +268,13 @@ const html = renderReport(result, { format: "html" });
 console.log(result.overallScore, result.grade);
 ```
 
-The package supports ESM and CommonJS and exports the analyzer, sitemap, report, diff, configuration, and scoring types. See the [API guide](docs/API.md).
+The package supports ESM and CommonJS and exports the analyzer, sitemap, report, diff, configuration, and scoring types, together with the site capture, question bank, answer collection and answer report functions behind the commands above. See the [API guide](docs/API.md).
 
 ## Limitations
 
 - **Fetched HTML, not a browser-rendered DOM.** The audit does not execute client-side JavaScript. Server-rendered and pre-rendered content is visible; content added only after page load may be missed.
 - **No visual or multimodal assessment.** Layout quality, intrusive ads, visual hierarchy, and information carried only in images are outside the audit. Image `alt` text can be inspected, but pixels are not.
-- **Public HTTP access is assumed.** Authentication, consent flows, personalization, bot mitigation, and geography can change what the audit receives.
+- **Public HTTP access is assumed.** Authentication, consent flows, personalization, bot mitigation, and geography can change what the audit receives. When a site refuses the request with HTTP 403 or 429, or answers with a bot challenge, the audit reports that the page could not be read and produces no score.
 - **Network responses can vary.** Determinism applies to the scoring of identical fetched inputs; redirects, dynamic HTML, experiments, and server failures can change those inputs.
 - **Sitemap processing is bounded explicitly.** Runs are sequential by default; use `--max-urls` and `--concurrency` for larger sites. Failed pages fail the CLI unless partial coverage is explicitly allowed.
 - **Engine behavior remains nondeterministic.** A readiness score cannot predict whether a deployed engine will retrieve or cite a page for a particular answer.
@@ -242,6 +287,12 @@ The scoring model is informed by peer-reviewed research on generative engine opt
 - [Evidence](docs/EVIDENCE.md): factor-to-evidence traceability and evidence tiers
 - [Emerging Research](docs/EMERGING_RESEARCH.md): cross-paper synthesis and maintenance policy
 - [Paper Reviews](docs/paper-reviews/README.md): primary-source reviews behind the current model
+
+## Migrating from 2.x
+
+Version 3.0 adds whole-site capture, question banks and a module that asks AI assistants. Existing page audits keep working, and three changes affect 2.x results: the eligibility status values in JSON, pages a site refuses to serve, and Query Alignment scores. Re-baseline pages audited with target queries before enforcing thresholds against 2.x numbers.
+
+See the complete [3.0 migration guide](docs/MIGRATION-3.0.md).
 
 ## Migrating from 1.x
 

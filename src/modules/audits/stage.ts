@@ -317,6 +317,11 @@ export const FACTOR_REGISTRY: Record<FactorNameType, FactorMetaType> = {
     evidence: "heuristic",
     citations: ["mind-reader-acl-2026"],
   },
+  "Terms Missing Most Often": {
+    stage: "citationFitness",
+    evidence: "diagnostic",
+    citations: ["what-gets-cited-sigir-2026"],
+  },
   "Hedged Language": {
     stage: "citationFitness",
     evidence: "conditional",

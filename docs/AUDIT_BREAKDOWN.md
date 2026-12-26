@@ -2,9 +2,9 @@
 
 # Audit Breakdown
 
-How every audit category works in aiseo-audit 2.0: what it measures, how it scores, and how the code is structured behind it.
+How every audit category works in aiseo-audit 3.0: what it measures, how it scores, and how the code is structured behind it.
 
-2.0 is a research-informed heuristic audit. Every factor carries an evidence tier and citations into the peer-reviewed GEO literature, and every numeric weight and threshold is an expert-set heuristic, not a research-derived probability. The evidence trail for each factor lives in [EVIDENCE.md](EVIDENCE.md); the underlying paper-by-paper reviews live in [paper-reviews/](paper-reviews/README.md); the cross-paper synthesis lives in [EMERGING_RESEARCH.md](EMERGING_RESEARCH.md). The 1.x version of this document is archived verbatim at [archive/v1/AUDIT_BREAKDOWN.md](archive/v1/AUDIT_BREAKDOWN.md).
+The scoring model was introduced in 2.0 and is a research-informed heuristic audit. 3.0 keeps that model, and its three changes, all in [Query Alignment](#query-alignment), are marked "new in 3.0". Every factor carries an evidence tier and citations into the peer-reviewed GEO literature, and every numeric weight and threshold is an expert-set heuristic, not a research-derived probability. The evidence trail for each factor lives in [EVIDENCE.md](EVIDENCE.md); the underlying paper-by-paper reviews live in [paper-reviews/](paper-reviews/README.md); the cross-paper synthesis lives in [EMERGING_RESEARCH.md](EMERGING_RESEARCH.md). The 1.x version of this document is archived verbatim at [archive/v1/AUDIT_BREAKDOWN.md](archive/v1/AUDIT_BREAKDOWN.md).
 
 ---
 
@@ -154,7 +154,7 @@ Anything else is informational.
 
 ## Query Alignment
 
-Query Alignment is a **conditional category**: it exists only when you supply target queries via `--query` (repeatable) or the `queries` config array. Maximum 10 queries; supply about 5 for stable coverage measurement.
+Query Alignment is a **conditional category**: it exists only when you supply target queries via `--query` (repeatable) or the `queries` config array. There is no limit on the number of queries (new in 3.0; 2.x accepted at most ten); supply about 5 for stable coverage measurement.
 
 Its factors use **worst-case-query scoring**: each factor scores the weakest of your queries, not the average. A page that fully serves four queries and ignores a fifth scores as a page that ignores a query, because per-query citation is what the evidence measures. The report names the weakest query and how many queries are adequately served.
 
@@ -357,13 +357,16 @@ Scored only when target queries are supplied; see [Query Alignment](#query-align
 
 ### Factors
 
-| Factor                           | Max | Stage | Evidence                                                                                                                         | What It Measures                                           |
-| -------------------------------- | --- | ----- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Query Term Coverage (Structural) | 15  | RA    | supported ([What Gets Cited](paper-reviews/what-gets-cited-sigir-2026.md), [SAGEO Arena](paper-reviews/sageo-arena-kdd-2026.md)) | Worst query's term coverage in title/meta/headings/JSON-LD |
-| Query Term Coverage (Body)       | 15  | CF    | supported ([What Gets Cited](paper-reviews/what-gets-cited-sigir-2026.md))                                                       | Worst query's term coverage in body text                   |
-| Query Aspect Coverage            | 10  | CF    | heuristic ([Mind Reader](paper-reviews/mind-reader-acl-2026.md))                                                                 | Worst query's aspects addressed by a dedicated section     |
+| Factor                           | Max | Stage | Evidence                                                                                                                         | What It Measures                                                                  |
+| -------------------------------- | --- | ----- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Query Term Coverage (Structural) | 15  | RA    | supported ([What Gets Cited](paper-reviews/what-gets-cited-sigir-2026.md), [SAGEO Arena](paper-reviews/sageo-arena-kdd-2026.md)) | Worst query's term coverage in title/meta/headings/JSON-LD                        |
+| Query Term Coverage (Body)       | 15  | CF    | supported ([What Gets Cited](paper-reviews/what-gets-cited-sigir-2026.md))                                                       | Worst query's term coverage in body text                                          |
+| Query Aspect Coverage            | 10  | CF    | heuristic ([Mind Reader](paper-reviews/mind-reader-acl-2026.md))                                                                 | Worst query's aspects addressed by a dedicated section                            |
+| Terms Missing Most Often         | 0   | none  | diagnostic ([What Gets Cited](paper-reviews/what-gets-cited-sigir-2026.md))                                                      | New in 3.0. Terms the body lacks, with the number of target queries that use each |
 
 ### Scoring Details
+
+**Word forms** (new in 3.0): a query term counts as covered when the page has any of its forms: singular or plural (company, companies), how often (week, weekly), or the same word written as one word or as two (daycare, day care). In 2.x only the exact word counted, so the same page can score higher in 3.0.
 
 **Query Term Coverage (Structural and Body)**, worst query, contiguous bands (upper bounds exclusive):
 

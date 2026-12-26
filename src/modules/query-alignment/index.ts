@@ -2,12 +2,23 @@ import { buildCategoryOutput } from "../audits/category.js";
 import type {
   CategoryAuditOutputType,
   FactorResultType,
+  MissingTermType,
 } from "../audits/schema.js";
 import type { ExtractedPageType } from "../extractor/schema.js";
 import { parseJsonLdObjects } from "../extractor/json-ld.js";
-import { makeFactor, thresholdScore } from "../scoring/service.js";
+import {
+  makeDiagnostic,
+  makeFactor,
+  thresholdScore,
+} from "../scoring/service.js";
 import { measureAspectCoverage } from "./aspects.js";
-import { measureQueryCoverage, type QueryCoverageType } from "./coverage.js";
+import {
+  measureQueryCoverage,
+  termsMissingMostOften,
+  type QueryCoverageType,
+} from "./coverage.js";
+
+const MISSING_TERMS_SHOWN = 10;
 
 export function auditQueryAlignment(
   page: ExtractedPageType,
@@ -17,6 +28,7 @@ export function auditQueryAlignment(
   const perQuery = queries.map((query) =>
     measureQueryCoverage(query, structuralText, page.cleanText),
   );
+  const missingMostOften = termsMissingMostOften(perQuery);
 
   const factors: FactorResultType[] = [
     worstCaseCoverageFactor(
@@ -34,11 +46,29 @@ export function auditQueryAlignment(
       "body content",
     ),
     aspectCoverageFactor(page, queries),
+    termsMissingMostOftenDiagnostic(missingMostOften),
   ];
 
   return buildCategoryOutput("queryAlignment", factors, {
-    queryAlignment: { queries: perQuery },
+    queryAlignment: {
+      queries: perQuery,
+      termsMissingMostOften: missingMostOften,
+    },
   });
+}
+
+function termsMissingMostOftenDiagnostic(
+  missingMostOften: MissingTermType[],
+): FactorResultType {
+  const termsWithTheirQueryCounts = missingMostOften
+    .slice(0, MISSING_TERMS_SHOWN)
+    .map(({ term, queryCount }) => `${term} (${queryCount})`);
+  return makeDiagnostic(
+    "Terms Missing Most Often",
+    termsWithTheirQueryCounts.length > 0
+      ? `Missing from the body, with the number of queries that use each term: ${termsWithTheirQueryCounts.join(", ")}`
+      : "No query term is missing from the body",
+  );
 }
 
 function worstCaseCoverageFactor(

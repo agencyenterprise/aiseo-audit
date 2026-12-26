@@ -43,9 +43,24 @@ export const GateResultSchema = z.object({
   citations: z.array(z.string()),
 });
 
+const ELIGIBILITY_STATUSES_BEFORE_THE_RENAME: Record<string, string> = {
+  pass: "readable",
+  fail: "blocked",
+};
+
+export const EligibilityStatusSchema = z.preprocess(
+  (status) =>
+    typeof status === "string"
+      ? (ELIGIBILITY_STATUSES_BEFORE_THE_RENAME[status] ?? status)
+      : status,
+  z.enum(["readable", "blocked"]),
+);
+
+export type EligibilityStatusType = z.infer<typeof EligibilityStatusSchema>;
+
 export const StageScoresSchema = z.object({
   technicalEligibility: StageScoreSchema.extend({
-    status: z.enum(["pass", "fail"]),
+    status: EligibilityStatusSchema,
     blockers: z.array(z.string()),
   }),
   retrievalAlignment: StageScoreSchema,

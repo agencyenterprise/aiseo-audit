@@ -4,9 +4,12 @@ import type { SitemapResultType } from "../../sitemap/schema.js";
 import type { StageScoresType } from "../../scoring/schema.js";
 import { buildTldr, type TldrType } from "./tldr.js";
 import {
+  eligibilityLabel,
   enginePresetBanner,
   escapeMarkdownTableCell,
   generatedByLine,
+  gradeMeaning,
+  pageReadLine,
   groupRecommendationsByCategory,
   hasHttpUrls,
   hiddenRecommendationsNote,
@@ -54,6 +57,10 @@ export function renderMarkdown(result: AnalyzerResultType): string {
   lines.push(
     `## Overall: ${result.overallScore}/100 (${result.grade}) - ${result.totalPoints}/${result.maxPoints} pts`,
   );
+  lines.push("");
+  lines.push(gradeMeaning(result));
+  lines.push("");
+  lines.push(pageReadLine(result.rawData));
   lines.push("");
 
   if (result.stages) {
@@ -289,9 +296,9 @@ function renderTldrSection(lines: string[], tldr: TldrType): void {
 function renderStagesSection(lines: string[], stages: StageScoresType): void {
   const eligibility = stages.technicalEligibility;
   const banner =
-    eligibility.status === "pass"
-      ? "**PASS**"
-      : `**FAIL** (blockers: ${eligibility.blockers.join(", ") || "unknown"})`;
+    eligibility.status === "readable"
+      ? `**${eligibilityLabel(eligibility.status)}**`
+      : `**${eligibilityLabel(eligibility.status)}** (blockers: ${eligibility.blockers.join(", ") || "unknown"})`;
 
   lines.push("### Pipeline Stages");
   lines.push("");

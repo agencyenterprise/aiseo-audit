@@ -37,6 +37,7 @@ export type FetchErrorCode =
   | "TLS_ERROR"
   | "TOO_LARGE"
   | "BLOCKED_DESTINATION"
+  | "REFUSED_BY_SITE"
   | "NETWORK_ERROR";
 
 export class FetchError extends Error {

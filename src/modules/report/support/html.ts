@@ -21,6 +21,9 @@ import {
   percent,
   priorityLabel,
   PRODUCT_PAGE_WARNING,
+  eligibilityLabel,
+  gradeMeaning,
+  pageReadLine,
   scoreBand,
   SITEMAP_HTTP_AUDIT_NOTE,
   STAGE_LABELS,
@@ -128,6 +131,8 @@ ${baseStyles()}
   display: block;
   overflow: visible;
 }
+.grade-meaning { margin: 12px 0 4px; text-align: center; font-size: 15px; }
+.page-read { margin: 0; text-align: center; font-size: 13px; color: var(--text-secondary); }
 .seg-arc {
   cursor: pointer;
   transition: stroke-width 0.15s ease, filter 0.15s ease;
@@ -440,6 +445,8 @@ ${tldrStyles()}
 
   <div class="overall">
     ${overallGauge}
+    <p class="grade-meaning">${escapeHtml(gradeMeaning(result))}</p>
+    <p class="page-read">${escapeHtml(pageReadLine(result.rawData))}</p>
   </div>
 
   ${stagesHtml}
@@ -636,9 +643,9 @@ function buildTldrCard(tldr: TldrType): string {
 function buildStagesSection(stages: StageScoresType): string {
   const eligibility = stages.technicalEligibility;
   const eligibilityBanner =
-    eligibility.status === "pass"
-      ? `<span class="stage-banner pass-banner">PASS</span>`
-      : `<span class="stage-banner fail-banner">FAIL</span> <span class="stage-blockers">Blockers: ${escapeHtml(eligibility.blockers.join(", ") || "unknown")}</span>`;
+    eligibility.status === "readable"
+      ? `<span class="stage-banner pass-banner">${eligibilityLabel(eligibility.status)}</span>`
+      : `<span class="stage-banner fail-banner">${eligibilityLabel(eligibility.status)}</span> <span class="stage-blockers">Blockers: ${escapeHtml(eligibility.blockers.join(", ") || "unknown")}</span>`;
 
   const gateRows = trippedGates(stages)
     .map(
