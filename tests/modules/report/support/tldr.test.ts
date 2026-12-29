@@ -102,7 +102,7 @@ describe("buildTldr", () => {
     const tldr = buildTldr(makeResult({ stages: makeStages() }));
 
     expect(tldr.stages).toEqual({
-      technicalEligibility: { status: "pass", pct: 87 },
+      technicalEligibility: { status: "readable", pct: 87 },
       retrievalAlignment: { pct: 75 },
       citationFitness: { pct: 64, uncappedPct: 64, trippedGates: [] },
       provenance: { pct: 73 },

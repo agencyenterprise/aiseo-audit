@@ -1400,12 +1400,61 @@ describe("pipeline stages section", () => {
   );
 
   it.each(formats)(
-    "shows a PASS banner when eligibility passes in %s format",
+    "labels a page that can be read as READABLE, never PASS, in %s format",
     (format) => {
       const output = renderReport(makeResult({ stages: makeStages() }), {
         format,
       });
-      expect(output).toContain("PASS");
+      expect(output).toContain("READABLE");
+      expect(output).not.toContain("PASS");
+    },
+  );
+
+  it.each(formats)(
+    "names the gaps beside a grade below the A range in %s format",
+    (format) => {
+      const output = renderReport(
+        makeResult({
+          grade: "C",
+          recommendations: [
+            makeRecommendation({ factor: "Author Attribution" }),
+          ],
+        }),
+        { format },
+      );
+      expect(output).toContain(
+        "This page has gaps that work against being cited: Author Attribution.",
+      );
+    },
+  );
+
+  it.each(formats)(
+    "keeps positive wording for the A range in %s format",
+    (format) => {
+      const output = renderReport(makeResult({ grade: "A-" }), { format });
+      expect(output).toContain("Few gaps were found on this page.");
+      expect(output).not.toContain("work against being cited");
+    },
+  );
+
+  it.each(formats)(
+    "shows the title and word count of the page that was read in %s format",
+    (format) => {
+      const result = makeResult();
+      const output = renderReport(
+        {
+          ...result,
+          rawData: {
+            ...result.rawData,
+            title: "Office cleaning",
+            wordCount: 2627,
+          },
+        },
+        { format },
+      );
+      expect(output).toContain("Page read:");
+      expect(output).toContain("Office cleaning");
+      expect(output).toContain("2,627 words");
     },
   );
 
@@ -1415,7 +1464,7 @@ describe("pipeline stages section", () => {
       ...stages,
       technicalEligibility: {
         ...stages.technicalEligibility,
-        status: "fail" as const,
+        status: "blocked" as const,
         blockers: ["Fetch Success", "Text Extraction Quality"],
       },
       retrievalAlignment: {
@@ -1435,13 +1484,14 @@ describe("pipeline stages section", () => {
   }
 
   it.each(formats)(
-    "shows a FAIL banner with blockers in %s format",
+    "labels a page that cannot be read as BLOCKED, with its blockers, in %s format",
     (format) => {
       const output = renderReport(
         makeResult({ stages: makeFailedEligibilityStages() }),
         { format },
       );
-      expect(output).toContain("FAIL");
+      expect(output).toContain("BLOCKED");
+      expect(output).not.toContain("FAIL");
       expect(output).toContain("Fetch Success");
       expect(output).toContain("Text Extraction Quality");
     },

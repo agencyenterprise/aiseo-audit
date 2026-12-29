@@ -38,8 +38,6 @@ export const DiffEntrySchema = z.object({
   score: z.number().min(0).max(100),
 });
 
-export const MAX_TARGET_QUERIES = 10;
-
 export const AiseoConfigSchema = z.object({
   timeout: z.number().positive().default(45000),
   userAgent: z.string().default(DEFAULT_USER_AGENT),
@@ -49,7 +47,7 @@ export const AiseoConfigSchema = z.object({
   historyDir: z.string().default("./audits"),
   diff: z.record(z.string(), z.array(DiffEntrySchema)).optional(),
   schemaVersion: z.number().int().optional(),
-  queries: z.array(z.string().min(1)).max(MAX_TARGET_QUERIES).default([]),
+  queries: z.array(z.string().min(1)).default([]),
   domain: DomainOptionSchema.default("auto"),
   engine: EngineProfileSchema.default("generic"),
   stageWeights: StageWeightSchema.optional(),

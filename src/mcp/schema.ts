@@ -12,10 +12,9 @@ export const auditUrlInputShape = {
     .describe("Request timeout in milliseconds (default: 45000)."),
   queries: z
     .array(z.string())
-    .max(10)
     .optional()
     .describe(
-      "Target queries the page should answer (max 10; about 5 gives stable coverage measurement). Enables query-alignment scoring.",
+      "Target queries the page should answer (any number; about 5 gives stable coverage measurement for a single page). Enables query-alignment scoring.",
     ),
   domain: z
     .enum(["auto", "product", "informational"])

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readPackedFilename } from "./pack-output.mjs";
+import { assertShippedTypesReachEveryConsumer } from "./shipped-types.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const temporary = mkdtempSync(join(tmpdir(), "aiseo-package-"));
@@ -97,8 +98,9 @@ try {
     if (format === "--json")
       assert.equal(JSON.parse(output).overallScore, esmResult.overallScore);
   }
+  assertShippedTypesReachEveryConsumer(packageRoot, temporary);
   console.log(
-    "Packed CommonJS, ESM, query analysis, and stdin CLI checks passed.",
+    "Packed CommonJS, ESM, query analysis, stdin CLI, and shipped type checks passed.",
   );
 } finally {
   rmSync(temporary, { recursive: true, force: true });

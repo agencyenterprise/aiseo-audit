@@ -16,12 +16,7 @@ import {
 } from "./examples.js";
 
 export type RecommendationDirectionType =
-  | "simplify"
-  | "deepen"
-  | "shorten"
-  | "expand"
-  | "add"
-  | "remove";
+  "simplify" | "deepen" | "shorten" | "expand" | "add" | "remove";
 
 interface RecommendationOutput {
   text: string;
@@ -926,6 +921,11 @@ ${faqEntries}
   "Query Aspect Coverage": constantRecommendation(
     "Give each sub-question behind your target queries a specific, self-contained answer section. Covering the demand behind a query outperformed every formatting tactic in controlled tests.",
     "deepen",
+  ),
+
+  "Terms Missing Most Often": constantRecommendation(
+    "Add the terms your target queries share and the page lacks, wherever they are true of the page. Start with the terms the most queries use.",
+    "add",
   ),
 
   "Hedged Language": constantRecommendation(

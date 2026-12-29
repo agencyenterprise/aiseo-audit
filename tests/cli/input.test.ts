@@ -159,7 +159,17 @@ describe("CLI supplied HTML", () => {
     expect(replay.meta.inputFingerprint).toBe(first.meta.inputFingerprint);
     expect(fetch).not.toHaveBeenCalled();
     expect(
-      await runCli(argv("--replay", snapshot, "--query", "override")),
+      await runCli(
+        argv("--replay", snapshot, "--query", "backup retention", "--json"),
+      ),
+    ).toBe(0);
+    const replayWithNewQueries = JSON.parse(
+      log.mock.calls.at(-1)![0] as string,
+    );
+    expect(replayWithNewQueries.meta.queries).toEqual(["backup retention"]);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(
+      await runCli(argv("--replay", snapshot, "--domain", "product")),
     ).toBe(2);
   });
 });

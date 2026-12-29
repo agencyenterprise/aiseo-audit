@@ -10,7 +10,7 @@ export default defineConfig({
     mcp: "src/mcp.ts",
   },
   format: ["cjs", "esm"],
-  dts: true,
+  dts: false,
   splitting: true,
   sourcemap: true,
   minify: false,

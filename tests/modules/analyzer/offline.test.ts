@@ -91,6 +91,9 @@ describe("offline and reproducible analysis", () => {
       makeConfig(),
     );
     const first = analyzeSnapshot(snapshot);
+    expect(snapshot.readableText).toBeTruthy();
+    expect(snapshot.readableText).not.toContain("<");
+    expect(first.rawData.wordCount).toBeGreaterThan(0);
     vi.mocked(globalThis.fetch).mockRejectedValue(new Error("offline"));
     const replay = analyzeSnapshot(JSON.parse(JSON.stringify(snapshot)));
     expect(replay.overallScore).toBe(first.overallScore);
@@ -98,5 +101,12 @@ describe("offline and reproducible analysis", () => {
     expect(() =>
       analyzeSnapshot({ ...snapshot, scoringVersion: "unknown" }),
     ).toThrow("scoring version");
+    const replayWithNewQueries = analyzeSnapshot(snapshot, {
+      queries: ["how long are backups kept"],
+    });
+    expect(replayWithNewQueries.meta.queries).toEqual([
+      "how long are backups kept",
+    ]);
+    expect(replay.meta.queries).toBeUndefined();
   });
 });

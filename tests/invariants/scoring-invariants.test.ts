@@ -143,7 +143,7 @@ describe("stage computation", () => {
 
     const stages = computeStages(categories, {});
 
-    expect(stages.technicalEligibility.status).toBe("fail");
+    expect(stages.technicalEligibility.status).toBe("blocked");
     expect(stages.technicalEligibility.blockers).toContain("Fetch Success");
     expect(stages.citationFitness.suppressed).toBe(true);
     expect(stages.citationFitness.pct).toBeNull();
@@ -339,7 +339,7 @@ describe("crawler eligibility blocker", () => {
       },
     });
 
-    expect(stages.technicalEligibility.status).toBe("pass");
+    expect(stages.technicalEligibility.status).toBe("readable");
   });
 
   it("fails eligibility when every known crawler is blocked", () => {
@@ -351,7 +351,7 @@ describe("crawler eligibility blocker", () => {
       },
     });
 
-    expect(stages.technicalEligibility.status).toBe("fail");
+    expect(stages.technicalEligibility.status).toBe("blocked");
     expect(stages.technicalEligibility.blockers).toContain("AI Crawler Access");
   });
 });

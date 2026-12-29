@@ -15,6 +15,9 @@ import {
   orderFactorsForDisplay,
   priorityLabel,
   PRODUCT_PAGE_WARNING,
+  eligibilityLabel,
+  gradeMeaning,
+  pageReadLine,
   scoreBand,
   SITEMAP_HTTP_AUDIT_NOTE,
   STAGE_LABELS,
@@ -52,6 +55,8 @@ export function renderPretty(result: AnalyzerResultType): string {
     `  Overall Score: ${overallScoreColor(`${result.overallScore}/100`)}  Grade: ${overallGradeColor(result.grade)}`,
   );
   lines.push(chalk.dim(`  Points: ${result.totalPoints}/${result.maxPoints}`));
+  lines.push(`  ${gradeMeaning(result)}`);
+  lines.push(chalk.dim(`  ${pageReadLine(result.rawData)}`));
   lines.push("");
   if (result.stages) {
     renderStagesBlock(lines, result.stages);
@@ -318,10 +323,10 @@ function renderTldrBlock(lines: string[], tldr: TldrType): void {
 function renderStagesBlock(lines: string[], stages: StageScoresType): void {
   const eligibility = stages.technicalEligibility;
   const eligibilityBanner =
-    eligibility.status === "pass"
-      ? chalk.green("PASS")
+    eligibility.status === "readable"
+      ? chalk.green(eligibilityLabel(eligibility.status))
       : chalk.red(
-          `FAIL (blockers: ${eligibility.blockers.join(", ") || "unknown"})`,
+          `${eligibilityLabel(eligibility.status)} (blockers: ${eligibility.blockers.join(", ") || "unknown"})`,
         );
 
   lines.push(chalk.bold("  Pipeline Stages:"));

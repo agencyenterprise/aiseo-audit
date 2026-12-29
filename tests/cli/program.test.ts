@@ -258,19 +258,17 @@ describe("audit target flags", () => {
     );
   });
 
-  it("rejects more than 10 combined queries with exit code 2", async () => {
-    mockedLoadConfig.mockResolvedValue(
-      makeConfig({ queries: ["one", "two", "three", "four", "five", "six"] }),
-    );
-    const flags = ["seven", "eight", "nine", "ten", "eleven"].flatMap((q) => [
-      "--query",
-      q,
-    ]);
+  it("accepts any number of combined queries", async () => {
+    const configQueries = ["one", "two", "three", "four", "five", "six"];
+    const cliQueries = ["seven", "eight", "nine", "ten", "eleven"];
+    mockedLoadConfig.mockResolvedValue(makeConfig({ queries: configQueries }));
+    const flags = cliQueries.flatMap((q) => ["--query", q]);
 
-    expect(await runCli(argv("https://example.com", ...flags))).toBe(2);
-    expect(mockedAnalyzeUrl).not.toHaveBeenCalled();
-    expect(stderrText()).toContain("Too many target queries");
-    expect(stderrText()).toContain("10");
+    expect(await runCli(argv("https://example.com", ...flags))).toBe(0);
+    expect(mockedAnalyzeUrl).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queries: [...configQueries, ...cliQueries] }),
+    );
   });
 
   it("passes --domain into the config given to analyzeUrl", async () => {

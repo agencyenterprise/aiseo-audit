@@ -39,6 +39,7 @@ export const FACTOR_NAMES_BY_CATEGORY = {
     "Query Term Coverage (Structural)",
     "Query Term Coverage (Body)",
     "Query Aspect Coverage",
+    "Terms Missing Most Often",
   ],
   entityClarity: [
     "Entity Richness",

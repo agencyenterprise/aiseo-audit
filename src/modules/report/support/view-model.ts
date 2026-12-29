@@ -1,6 +1,11 @@
 import type { AnalyzerResultType } from "../../analyzer/schema.js";
 import type { RecommendationType } from "../../recommendations/schema.js";
-import type { GateResultType, StageScoresType } from "../../scoring/schema.js";
+import { compareRecommendations } from "../../recommendations/service.js";
+import type {
+  EligibilityStatusType,
+  GateResultType,
+  StageScoresType,
+} from "../../scoring/schema.js";
 import {
   isSuccessResult,
   type SitemapUrlResultType,
@@ -15,6 +20,33 @@ export function scoreBand(pct: number): ScoreBandType {
   if (pct >= PASS_PCT) return "pass";
   if (pct >= AVERAGE_PCT) return "average";
   return "fail";
+}
+
+const GRADES_IN_THE_A_RANGE = ["A", "A-"];
+const GAPS_NAMED_BESIDE_THE_GRADE = 3;
+export function eligibilityLabel(status: EligibilityStatusType): string {
+  return status.toUpperCase();
+}
+
+export function gradeMeaning(
+  result: Pick<AnalyzerResultType, "grade" | "recommendations">,
+): string {
+  if (GRADES_IN_THE_A_RANGE.includes(result.grade))
+    return "Few gaps were found on this page.";
+  const largestGaps = [...result.recommendations]
+    .sort(compareRecommendations)
+    .slice(0, GAPS_NAMED_BESIDE_THE_GRADE)
+    .map((recommendation) => recommendation.factor);
+  return largestGaps.length > 0
+    ? `This page has gaps that work against being cited: ${largestGaps.join(", ")}.`
+    : "This page has gaps that work against being cited.";
+}
+
+export function pageReadLine(
+  rawData: Pick<AnalyzerResultType["rawData"], "title" | "wordCount">,
+): string {
+  const title = rawData.title ? `"${rawData.title}"` : "no title";
+  return `Page read: ${title}, ${rawData.wordCount.toLocaleString("en-US")} words`;
 }
 
 export function percent(score: number, maxScore: number): number {

@@ -16,6 +16,7 @@ import {
   isSuccessResult,
   type SitemapOptionsType,
   type SitemapResultType,
+  type SitemapUrlListType,
   type SitemapUrlResultType,
 } from "./schema.js";
 
@@ -36,17 +37,12 @@ export async function analyzeSitemap(
   if (maxUrls !== Infinity && (!Number.isInteger(maxUrls) || maxUrls < 1))
     throw new Error("maxUrls must be a positive integer.");
   const evaluationDate = normalizeEvaluationDate(options.evaluationDate);
-  const context: SitemapWalkContext = {
+  const context = await walkSitemap(options.sitemapUrl, {
     timeout,
     userAgent,
     signal: options.signal,
-    visited: new Set(),
-    urls: new Set(),
     maxUrls,
-    warnings: [],
-    failedSitemapCount: 0,
-  };
-  await collectSitemapUrls(options.sitemapUrl, context);
+  });
   const urls = [...context.urls];
   if (urls.length === maxUrls)
     context.warnings.push(
@@ -149,6 +145,44 @@ export async function analyzeSitemap(
       analysisDurationMs: Date.now() - startTime,
     },
   };
+}
+
+export async function listSitemapUrls(
+  options: Pick<
+    SitemapOptionsType,
+    "sitemapUrl" | "timeout" | "userAgent" | "signal"
+  >,
+  config: AiseoConfigType,
+): Promise<SitemapUrlListType> {
+  const context = await walkSitemap(options.sitemapUrl, {
+    timeout: options.timeout ?? config.timeout,
+    userAgent: options.userAgent ?? config.userAgent,
+    signal: options.signal,
+    maxUrls: Infinity,
+  });
+  return {
+    urls: [...context.urls],
+    warnings: context.warnings,
+    failedSitemapCount: context.failedSitemapCount,
+  };
+}
+
+async function walkSitemap(
+  sitemapUrl: string,
+  limits: Pick<
+    SitemapWalkContext,
+    "timeout" | "userAgent" | "signal" | "maxUrls"
+  >,
+): Promise<SitemapWalkContext> {
+  const context: SitemapWalkContext = {
+    ...limits,
+    visited: new Set(),
+    urls: new Set(),
+    warnings: [],
+    failedSitemapCount: 0,
+  };
+  await collectSitemapUrls(sitemapUrl, context);
+  return context;
 }
 
 type SitemapWalkContext = {

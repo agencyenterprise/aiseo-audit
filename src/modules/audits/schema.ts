@@ -3,6 +3,11 @@ import { ExtractedEntitiesSchema } from "../nlp/schema.js";
 
 export type { ExtractedEntitiesType } from "../nlp/schema.js";
 
+export const MissingTermSchema = z.object({
+  term: z.string(),
+  queryCount: z.number(),
+});
+
 export const CategoryNameSchema = z.enum([
   "contentExtractability",
   "structuralAlignment",
@@ -154,6 +159,7 @@ export const AuditRawDataSchema = z.object({
           missingTerms: z.array(z.string()),
         }),
       ),
+      termsMissingMostOften: z.array(MissingTermSchema).optional(),
     })
     .optional(),
   domainDetected: z.enum(["product", "informational"]).optional(),
@@ -187,3 +193,5 @@ export type FactorResultType = z.infer<typeof FactorResultSchema>;
 export type FactorStatusType = z.infer<typeof FactorStatusSchema>;
 export type FreshnessResultType = z.infer<typeof FreshnessResultSchema>;
 export type SectionLengthResultType = z.infer<typeof SectionLengthResultSchema>;
+
+export type MissingTermType = z.infer<typeof MissingTermSchema>;

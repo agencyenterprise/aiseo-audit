@@ -180,7 +180,7 @@ export function computeScore(
     weightedScore = stageWeightedScore(stages, stageWeights) ?? weightedScore;
   }
 
-  const eligibilityFailed = stages?.technicalEligibility.status === "fail";
+  const eligibilityFailed = stages?.technicalEligibility.status === "blocked";
   const overallScore = eligibilityFailed
     ? Math.min(Math.round(weightedScore), ELIGIBILITY_FAIL_CAP)
     : Math.round(weightedScore);

@@ -19,6 +19,7 @@ import { FindingSchema } from "../findings/schema.js";
 export type AnalyzerOptionsType = {
   url: string;
   signalsBase?: string;
+  domainSignals?: DomainSignalsType;
   timeout?: number;
   userAgent?: string;
   evaluationDate?: string;
@@ -51,9 +52,14 @@ export const AuditSnapshotSchema = z.object({
   }),
   domainSignals: DomainSignalsSchema,
   config: AiseoConfigSchema,
+  readableText: z.string().optional(),
 });
 
 export type AuditSnapshotType = z.infer<typeof AuditSnapshotSchema>;
+
+export type SnapshotReplayOptionsType = {
+  queries?: string[];
+};
 
 export const AnalyzerResultSchema = z.object({
   url: z.string(),

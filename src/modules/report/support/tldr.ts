@@ -1,6 +1,9 @@
 import type { AnalyzerResultType } from "../../analyzer/schema.js";
 import type { RecommendationType } from "../../recommendations/schema.js";
-import type { StageScoresType } from "../../scoring/schema.js";
+import type {
+  EligibilityStatusType,
+  StageScoresType,
+} from "../../scoring/schema.js";
 import { compareRecommendations } from "../../recommendations/service.js";
 
 export type TopFixType = {
@@ -10,7 +13,7 @@ export type TopFixType = {
 };
 
 export type TldrStagesType = {
-  technicalEligibility: { status: "pass" | "fail"; pct: number | null };
+  technicalEligibility: { status: EligibilityStatusType; pct: number | null };
   retrievalAlignment: { pct: number | null };
   citationFitness: {
     pct: number | null;
